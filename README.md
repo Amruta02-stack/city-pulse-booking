@@ -4,7 +4,7 @@
 
 **Team Members:**
 - Mohammed Shafi-A25UG036
-- Amruta Nagavi-AU25UG005
+- Amruta Nagavi-AU25UG005(Repo Owner)
 - Darsh Keshav-AU25UGXXX
 - Samhitha-AU25UGXXX
 - Madiha-AU25UGXXX
