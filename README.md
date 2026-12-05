@@ -91,4 +91,4 @@ city-pulse-booking/
 
 ## Project Status
 
-Data cleaning completed. Business analysis in progress.
+Data cleaning completed. Business analysis complete
