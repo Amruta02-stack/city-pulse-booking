@@ -1,1 +1,77 @@
-# city-pulse-booking
+# City Pulse Booking – Capstone Project
+
+## Team 7
+
+**Team Members:**
+- Mohammed Shafi-A25UG0
+- Amruta Nagavi-AU25UG005
+- Darsh Keshav-AU25UGXXX
+- Samhitha-AU25UGXXX
+- Madiha-AU25UGXXX
+
+
+## Project Description
+
+City Pulse Booking is a data cleaning and analysis project that processes appointment booking data across five cities. The objective is to clean raw data and generate meaningful business insights using Python and Pandas.
+
+## Features
+
+- Duplicate record removal
+- Data standardization and validation
+- Missing value handling
+- Outlier handling
+- Revenue calculation
+- City and zone-wise revenue analysis
+- Service and package performance analysis
+- CSV report generation
+
+## Technologies Used
+
+- Python
+- Pandas
+- NumPy
+- Bash
+
+## File Structure
+
+```text
+city-pulse-booking/
+├── data/
+│   ├── raw_data.csv
+│   ├── cleaned_booking_data.csv
+│   └── booking_summary_report.csv
+├── scripts/
+|  ├── clean.py
+|  └── analysis.py
+├── setup.sh 
+└── requirement.txt
+```
+
+## How to Run
+
+1. Install dependencies:
+
+   ```bash
+   pip install -r requirement.txt
+   ```
+
+2. Run the data cleaning script:
+
+   ```bash
+   python scripts/clean.py
+   ```
+
+3. Run the data analysis script:
+
+   ```bash
+   python scripts/analysis.py
+   ```
+
+## Output
+
+- `cleaned_booking_data.csv` – Cleaned and validated dataset.
+- `booking_summary_report.csv` – Business insights and analytical results.
+
+## Project Status
+
+Data cleaning completed. Business analysis in progress.
