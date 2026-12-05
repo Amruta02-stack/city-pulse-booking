@@ -29,6 +29,19 @@ City Pulse Booking is a data cleaning and analysis project that processes appoin
 - Feature engineering for booking values, months and weekdays.
 - Data quality verification and cleaned CSV export.
 
+## Data Analysis
+- Executive booking KPIs and revenue calculation.
+- Zone-wise and city-wise revenue ranking.
+- Service category performance and top 5 package identification.
+- Monthly revenue trends and month-over-month growth analysis.
+- Day-of-week demand and weekend vs weekday comparison.
+- Membership tier performance and repeat booking rate.
+- Booking status distribution and revenue leakage analysis.
+- Lead-time correlation with experience ratings and no-show rates.
+- Voucher discount impact on booking volume and spending.
+- Payment mode adoption and city-wise payment preferences.
+- Analysis report generation and CSV export.
+
 ## Technologies Used
 
 - Python
