@@ -143,8 +143,8 @@ data['Experience_Rating'] = data['Experience_Rating'].round(1)
 
 
 # ---------- 10. Create new columns ----------
-data['Gross_Booking_Value'] = data['Slots_Booked'] * data['Slot_Fee']
-data['Net_Booking_Value'] = data['Gross_Booking_Value'] * (1 - data['Voucher_Discount'])
+data['Gross_Booking_Value'] = (data['Slots_Booked'] * data['Slot_Fee']).round(2)
+data['Net_Booking_Value'] = (data['Gross_Booking_Value'] * (1 - data['Voucher_Discount'])).round(2)
 data['Booking_Month'] = data['Appointment_Date'].dt.strftime('%Y-%m')
 data['Booking_DayOfWeek'] = data['Appointment_Date'].dt.day_name()
 
