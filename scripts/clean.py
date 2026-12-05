@@ -1,7 +1,7 @@
 import pandas as pd
 
 # load dataset
-data = pd.read_csv('raw_data.csv')
+data = pd.read_csv('data/raw_data.csv')
 original_rows = len(data)
 
 
@@ -12,7 +12,7 @@ data = data.drop_duplicates()
 # ---------- 2. Clean text columns ----------
 # remove extra spaces and turn empty text into missing values
 for col in data.columns:
-    if data[col].dtype == 'object':
+    if data[col].dtype == 'str':
         data[col] = data[col].str.strip()
         data[col] = data[col].replace('', pd.NA)
 
@@ -152,14 +152,20 @@ data['Booking_DayOfWeek'] = data['Appointment_Date'].dt.day_name()
 # ---------- Check and summary ----------
 remaining_nulls = data.isna().sum().sum()
 
-print(data.head(20))
-print(data.info())
+# print(data.head(20))
+# print(data.info())
 
-print('Cleaning Summary')
-print('Original records:', original_rows)
-print('Cleaned records:', len(data))
-print('Removed records:', original_rows - len(data))
+# print('Cleaning Summary')
+# print('Original records:', original_rows)
+# print('Cleaned records:', len(data))
+# print('Removed records:', original_rows - len(data))
 print('Remaining null values:', remaining_nulls)
+
+# print("\nMissing values in each column:")
+# print(data.isna().sum())
+
+print(data.loc[data['Center_Zone'].isna(),
+               ['Center_City', 'Center_Zone']])
 
 # save only if no missing values are left
 if remaining_nulls == 0:
