@@ -16,14 +16,18 @@ City Pulse Booking is a data cleaning and analysis project that processes appoin
 
 ## Features
 
-- Duplicate record removal
-- Data standardization and validation
-- Missing value handling
-- Outlier handling
-- Revenue calculation
-- City and zone-wise revenue analysis
-- Service and package performance analysis
-- CSV report generation
+## Data Cleaning
+
+- Duplicate booking removal.
+- Text and payment mode standardization.
+- City name correction.
+- Date format standardization.
+- Numerical data conversion.
+- Voucher discount normalization.
+- Missing value handling using defaults and median values.
+- Slots, lead-time and rating validation.
+- Feature engineering for booking values, months and weekdays.
+- Data quality verification and cleaned CSV export.
 
 ## Technologies Used
 
