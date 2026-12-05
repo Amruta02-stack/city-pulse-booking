@@ -7,7 +7,7 @@
 - Amruta Nagavi-AU25UG005(Repo Owner)
 - Darsh Keshav-AU25UGXXX
 - Samhitha-AU25UGXXX
-- Madiha-AU25UGXXX
+- Madiha-AU25UG078
 
 
 ## Project Description
