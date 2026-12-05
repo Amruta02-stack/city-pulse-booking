@@ -1,177 +1,169 @@
-from pathlib import Path
 import pandas as pd
 
-DATA = Path(__file__).resolve().parents[1] / "data"
+# load dataset
+data = pd.read_csv('raw_data.csv')
+original_rows = len(data)
 
-def clean():
-    df = pd.read_csv(DATA / "raw_data.csv")
-    original = len(df)
 
-    # 1. Remove exact duplicates
-    df = df.drop_duplicates()
+# ---------- 1. Remove duplicates ----------
+data = data.drop_duplicates()
 
-    # 2. Standardize text
-    for col in df.select_dtypes(include="object"):
-        df[col] = df[col].str.strip().replace("", pd.NA)
 
-    df["Membership_Tier"] = df["Membership_Tier"].str.title()
-    df["Service_Category"] = df["Service_Category"].str.title()
-    df["Booking_Status"] = df["Booking_Status"].str.title()
+# ---------- 2. Clean text columns ----------
+# remove extra spaces and turn empty text into missing values
+for col in data.columns:
+    if data[col].dtype == 'object':
+        data[col] = data[col].str.strip()
+        data[col] = data[col].replace('', pd.NA)
 
-    payment = {
-        "cc": "Credit Card",
-        "credit card": "Credit Card",
-        "dc": "Debit Card",
-        "debit card": "Debit Card",
-        "wallet": "Digital Wallet",
-        "digital wallet": "Digital Wallet",
-        "venue": "Pay at Venue",
-        "pay at venue": "Pay at Venue",
-        "upi": "UPI"
-    }
+# make capitalization the same (gold -> Gold)
+data['Membership_Tier'] = data['Membership_Tier'].str.title()
+data['Service_Category'] = data['Service_Category'].str.title()
+data['Booking_Status'] = data['Booking_Status'].str.title()
 
-    df["Payment_Mode"] = df["Payment_Mode"].str.lower().map(payment)
-    df["Payment_Mode"] = df["Payment_Mode"].fillna("Unknown")
+# payment mode: different spellings -> one standard name
+data['Payment_Mode'] = data['Payment_Mode'].str.lower()
+data['Payment_Mode'] = data['Payment_Mode'].map({
+    'cc': 'Credit Card',
+    'credit card': 'Credit Card',
+    'dc': 'Debit Card',
+    'debit card': 'Debit Card',
+    'wallet': 'Digital Wallet',
+    'digital wallet': 'Digital Wallet',
+    'venue': 'Pay at Venue',
+    'pay at venue': 'Pay at Venue',
+    'upi': 'UPI'
+})
+data['Payment_Mode'] = data['Payment_Mode'].fillna('Unknown')
 
-    # 3. Correct city names
-    cities = {
-        "Mumabi": "Mumbai",
-        "Bangalore": "Bengaluru",
-        "New Delhi": "Delhi",
-        "Hyd": "Hyderabad"
-    }
 
-    df["Center_City"] = df["Center_City"].str.title().replace(cities)
+# ---------- 3. Fix city names ----------
+data['Center_City'] = data['Center_City'].str.title()
+data['Center_City'] = data['Center_City'].replace({
+    'Mumabi': 'Mumbai',
+    'Bangalore': 'Bengaluru',
+    'New Delhi': 'Delhi',
+    'Hyd': 'Hyderabad'
+})
 
-    # 4. Convert dates
-    df["Appointment_Date"] = pd.to_datetime(
-        df["Appointment_Date"],
-        format="mixed",
-        dayfirst=True,
-        errors="coerce"
-    )
 
-    df = df.dropna(subset=["Appointment_Date"])
+# ---------- 4. Convert dates ----------
+data['Appointment_Date'] = pd.to_datetime(data['Appointment_Date'],
+                                          format='mixed',
+                                          dayfirst=True,
+                                          errors='coerce')
 
-    # 5. Clean numeric columns
-    df["Slots_Booked"] = df["Slots_Booked"].replace({
-        "two": 2,
-        "three": 3
-    })
+# remove rows where the date could not be read
+data = data.dropna(subset=['Appointment_Date'])
 
-    df["Slot_Fee"] = df["Slot_Fee"].str.replace(
-        r"[$,]", "", regex=True
-    )
 
-    df["Lead_Time_Days"] = df["Lead_Time_Days"].str.replace(
-        " days", ""
-    )
+# ---------- 5. Clean number columns ----------
+# words to numbers
+data['Slots_Booked'] = data['Slots_Booked'].replace({'two': 2, 'three': 3})
 
-    for col in ["Slots_Booked", "Slot_Fee", "Lead_Time_Days"]:
-        df[col] = pd.to_numeric(df[col], errors="coerce")
+# remove $ and , from the fee
+data['Slot_Fee'] = data['Slot_Fee'].astype(str).str.replace(r'[$,]', '', regex=True)
 
-    # 6. Clean voucher discounts
-    def fix_discount(value):
-        if pd.isna(value):
-            return 0.0
+# remove the word "days"
+data['Lead_Time_Days'] = data['Lead_Time_Days'].astype(str).str.replace(' days', '')
 
-        value = str(value)
+data['Slots_Booked'] = pd.to_numeric(data['Slots_Booked'], errors='coerce')
+data['Slot_Fee'] = pd.to_numeric(data['Slot_Fee'], errors='coerce')
+data['Lead_Time_Days'] = pd.to_numeric(data['Lead_Time_Days'], errors='coerce')
 
-        if "%" in value:
-            value = float(value.replace("%", "")) / 100
-        else:
-            value = float(value)
 
-            if value > 1:
-                value = value / 100
+# ---------- 6. Clean voucher discounts ----------
+# turns '15%', 0.15 or 15 into 0.15. Invalid values become 0
+def fix_discount(value):
+    if pd.isna(value):
+        return 0.0
 
-        if value < 0 or value > 0.80:
-            return 0.0
+    value = str(value)
 
-        return value
-
-    df["Voucher_Discount"] = df["Voucher_Discount"].apply(fix_discount)
-
-    # 7. Fill missing values
-    zones = {
-        "Mumbai": "West",
-        "Pune": "West",
-        "Bengaluru": "South",
-        "Hyderabad": "South",
-        "Delhi": "North"
-    }
-
-    df["Center_Zone"] = df["Center_Zone"].fillna(
-        df["Center_City"].map(zones)
-    )
-
-    df["Member_ID"] = df["Member_ID"].fillna("WALK-IN")
-    df["Membership_Tier"] = df["Membership_Tier"].fillna("Standard")
-
-    df.loc[df["Slot_Fee"] <= 0, "Slot_Fee"] = None
-
-    median_fee = df.groupby("Package_Code")["Slot_Fee"].transform("median")
-
-    df["Slot_Fee"] = df["Slot_Fee"].fillna(median_fee)
-
-    # 8. Handle invalid slots and lead time
-    df = df[df["Slots_Booked"].between(1, 100)].copy()
-
-    df["Slots_Booked"] = df["Slots_Booked"].astype(int)
-
-    df.loc[df["Lead_Time_Days"] < 0, "Lead_Time_Days"] = None
-
-    median_lead = df["Lead_Time_Days"].median()
-
-    df["Lead_Time_Days"] = df["Lead_Time_Days"].fillna(median_lead)
-    df["Lead_Time_Days"] = df["Lead_Time_Days"].astype(int)
-
-    # Keep the first valid booking
-    df = df.drop_duplicates(subset="Booking_ID", keep="first")
-
-    # 9. Clean experience ratings
-    df["Experience_Rating"] = pd.to_numeric(
-        df["Experience_Rating"], errors="coerce"
-    )
-
-    df.loc[~df["Experience_Rating"].between(1, 5),
-           "Experience_Rating"] = None
-
-    median_rating = df.groupby("Service_Category")[
-        "Experience_Rating"
-    ].transform("median")
-
-    df["Experience_Rating"] = df["Experience_Rating"].fillna(median_rating)
-    df["Experience_Rating"] = df["Experience_Rating"].round(1)
-
-    # 10. Create new columns
-    df["Gross_Booking_Value"] = df["Slots_Booked"] * df["Slot_Fee"]
-
-    df["Net_Booking_Value"] = (
-        df["Gross_Booking_Value"] * (1 - df["Voucher_Discount"])
-    )
-
-    df["Booking_Month"] = df["Appointment_Date"].dt.strftime("%Y-%m")
-    df["Booking_DayOfWeek"] = df["Appointment_Date"].dt.day_name()
-
-    # Verify missing values
-    nulls = df.isna().sum().sum()
-
-    # Cleaning summary
-    print("Cleaning Summary")
-    print("Original records:", original)
-    print("Cleaned records:", len(df))
-    print("Removed records:", original - len(df))
-    print("Remaining null values:", nulls)
-
-    # Export cleaned data
-    if nulls == 0:
-        df.to_csv(DATA / "cleaned_booking_data.csv", index=False)
-        print("Cleaned data saved successfully.")
-        return df
+    if '%' in value:
+        value = float(value.replace('%', '')) / 100
     else:
-        print("Cleaning incomplete. Missing values remain.")
-       
+        value = float(value)
+        if value > 1:
+            value = value / 100
 
-if __name__ == "__main__":
-    print(clean())
+    if value < 0 or value > 0.80:
+        return 0.0
+
+    return value
+
+
+data['Voucher_Discount'] = data['Voucher_Discount'].apply(fix_discount)
+
+
+# ---------- 7. Fill missing values ----------
+# zone comes from the city
+data['Center_Zone'] = data['Center_Zone'].fillna(data['Center_City'].map({
+    'Mumbai': 'West',
+    'Pune': 'West',
+    'Bengaluru': 'South',
+    'Hyderabad': 'South',
+    'Delhi': 'North'
+}))
+
+data['Member_ID'] = data['Member_ID'].fillna('WALK-IN')
+data['Membership_Tier'] = data['Membership_Tier'].fillna('Standard')
+
+# a fee of 0 or less is wrong -> make it missing,
+# then fill with the median fee of the same package
+data.loc[data['Slot_Fee'] <= 0, 'Slot_Fee'] = None
+median_fee = data.groupby('Package_Code')['Slot_Fee'].transform('median')
+data['Slot_Fee'] = data['Slot_Fee'].fillna(median_fee)
+
+
+# ---------- 8. Fix slots and lead time ----------
+# keep only rows with 1 to 100 slots
+data = data[data['Slots_Booked'].between(1, 100)].copy()
+data['Slots_Booked'] = data['Slots_Booked'].astype(int)
+
+# negative lead time is wrong -> replace with the median
+data.loc[data['Lead_Time_Days'] < 0, 'Lead_Time_Days'] = None
+data['Lead_Time_Days'] = data['Lead_Time_Days'].fillna(data['Lead_Time_Days'].median())
+data['Lead_Time_Days'] = data['Lead_Time_Days'].astype(int)
+
+# if a Booking_ID is repeated, keep the first one
+data = data.drop_duplicates(subset='Booking_ID', keep='first')
+
+
+# ---------- 9. Clean ratings ----------
+data['Experience_Rating'] = pd.to_numeric(data['Experience_Rating'], errors='coerce')
+
+# rating must be 1 to 5, otherwise make it missing
+data.loc[~data['Experience_Rating'].between(1, 5), 'Experience_Rating'] = None
+
+# fill with the median rating of the same service category
+median_rating = data.groupby('Service_Category')['Experience_Rating'].transform('median')
+data['Experience_Rating'] = data['Experience_Rating'].fillna(median_rating)
+data['Experience_Rating'] = data['Experience_Rating'].round(1)
+
+
+# ---------- 10. Create new columns ----------
+data['Gross_Booking_Value'] = data['Slots_Booked'] * data['Slot_Fee']
+data['Net_Booking_Value'] = data['Gross_Booking_Value'] * (1 - data['Voucher_Discount'])
+data['Booking_Month'] = data['Appointment_Date'].dt.strftime('%Y-%m')
+data['Booking_DayOfWeek'] = data['Appointment_Date'].dt.day_name()
+
+
+# ---------- Check and summary ----------
+remaining_nulls = data.isna().sum().sum()
+
+print(data.head(20))
+print(data.info())
+
+print('Cleaning Summary')
+print('Original records:', original_rows)
+print('Cleaned records:', len(data))
+print('Removed records:', original_rows - len(data))
+print('Remaining null values:', remaining_nulls)
+
+# save only if no missing values are left
+if remaining_nulls == 0:
+    data.to_csv('cleaned_booking_data.csv', index=False)
+    print('Cleaned data saved successfully.')
+else:
+    print('Cleaning incomplete. Missing values remain.')
