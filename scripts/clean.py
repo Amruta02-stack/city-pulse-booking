@@ -163,7 +163,7 @@ print('Remaining null values:', remaining_nulls)
 
 # save only if no missing values are left
 if remaining_nulls == 0:
-    data.to_csv('cleaned_booking_data.csv', index=False)
+    data.to_csv("data/cleaned_booking_data.csv", index=False)
     print('Cleaned data saved successfully.')
 else:
     print('Cleaning incomplete. Missing values remain.')
