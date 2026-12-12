@@ -148,19 +148,70 @@ python scripts/gold.py --city Mumbai
 
 ## Key Findings
 
-Findings will be filled in from the Gold summaries once `gold.py` is run. The V1 analysis of the same dataset showed that West leads revenue (~44%), Bengaluru and Mumbai are the top cities, UPI is the dominant payment mode (~38% of revenue), weekends account for only ~27% of bookings, and no-shows plus cancellations leak roughly $66K of gross value. These figures are a reference point for the V2 results.
+Taken from the `reports/gold_*.csv` summaries:
+
+- **Topline:** 850 attended bookings, 1,940 slots, $286,837.80 gross revenue, $23,337.65 in vouchers, **$263,500.15 net revenue**, ABV $310.00.
+- **Cities:** Bengaluru leads with 25.8% of revenue ($68,024.69), closely followed by Mumbai (25.1%), then Pune (19.2%), Delhi (19.0%), and Hyderabad (10.9%).
+- **Services & packages:** Home Consultation earns the most ($87,302.50); top package `PKG-HC-502` alone brings in $47,161.78.
+- **Monthly trend:** September is the peak ($28,388.50, +43.9% MoM); November is the lowest ($17,867.66, -27.4% MoM).
+- **Weekday demand:** Friday is busiest (141 bookings), Thursday quietest (104). Weekends account for 225 of 850 bookings (~26.5%).
+- **Membership:** Silver generates the most net revenue ($86,551.92), while Gold has the strongest ABV ($345.07). Attendance rates sit between 74% and 78% across tiers.
+- **Revenue leakage:** 132 no-shows ($46,847.59) plus 63 cancellations ($18,953.48) cost **$65,801.07** in gross revenue — about 17.6% of all bookings.
+- **Lead time vs rating:** Pearson correlation is **-0.628** — the longer the lead time, the lower the experience rating.
+- **Vouchers:** Full-price bookings average $347.15 net each, while deep discounts (>20%) average only $201.36.
+- **Payments:** UPI dominates with 37.9% of revenue ($99,745.62) and the best ABV ($342.77).
 
 ## Embedded Charts
 
-Charts are saved in `reports/` and can be embedded here once `bi.py` generates them, for example:
+### 1. Executive KPI Summary
 
-```markdown
-![City Revenue](reports/02_city_revenue.png)
-```
+![Executive KPI summary](reports/01_kpi_summary.png)
+
+### 2. Net Revenue by City
+
+![Net revenue by city](reports/02_city_revenue.png)
+
+### 3. Net Revenue by Service Category
+
+![Net revenue by service](reports/03_service_revenue.png)
+
+### 4. Top 5 Packages
+
+![Top 5 packages by net revenue](reports/04_top5_packages.png)
+
+### 5. Monthly Revenue Trend
+
+![Monthly net revenue trend](reports/05_monthly_trend.png)
+
+### 6. Weekday & Lead Time Performance
+
+![Weekday and lead time performance](reports/06_day_and_leadtime.png)
+
+### 7. Membership Tier Performance
+
+![Membership tier performance](reports/07_membership_tier.png)
+
+### 8. Booking Status Distribution
+
+![Booking status distribution](reports/08_booking_status.png)
+
+### 9. Lead Time vs Experience Rating
+
+![Mean rating by lead time bucket](reports/09_leadtime_vs_rating.png)
+
+### 10. Voucher Tier Performance
+
+![Average net revenue by voucher tier](reports/10_voucher_tier.png)
+
+### 11. Payment Mode Share by City
+
+![Payment mode share by city](reports/11_payment_by_city.png)
 
 ## Project Status
 
-- **Bronze:** `bronze.py` implemented; `data/bronze_data.csv` generated.
-- **Silver:** `silver.py` scaffolded; enrichment pending.
-- **Gold:** `gold.py` scaffolded; KPI summaries pending.
-- **BI:** `bi.py` scaffolded; charts pending.
+All four layers are implemented and the full pipeline runs end to end:
+
+- **Bronze:** `bronze.py` complete; `data/bronze_data.csv` generated.
+- **Silver:** `silver.py` complete; `data/silver_data.csv` generated.
+- **Gold:** `gold.py` complete; 15 summary CSVs in `reports/`.
+- **BI:** `bi.py` complete; all 11 chart PNGs in `reports/`.
